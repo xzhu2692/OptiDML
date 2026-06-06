@@ -1,0 +1,34 @@
+Package: OptiDML
+Type: Package
+Title: Optimized Double Machine Learning Framework for Mendelian Randomization Analysis
+Version: 0.1.0
+Authors@R:
+    c(
+      person(
+        given = "Xiao",
+        family = "Zhu",
+        email = "xzhu2692@gmail.com",
+        role = c("aut", "cre")
+      )
+    )
+Description: OptiDML provides an automated framework for Mendelian
+    randomization analysis using double machine learning.
+    The package supports GWAS summary statistics in VCF format,
+    instrumental variable filtering, SNP harmonization, causal
+    inference, sensitivity analysis, and visualization.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Depends:
+ R (>= 4.2.0)
+Imports:
+    magrittr,
+	data.table,
+	dplyr,
+	tidyr,
+	ggplot2,
+	DoubleML,
+	mlr3,
+	mlr3learners
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
