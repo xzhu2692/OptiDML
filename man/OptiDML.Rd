@@ -2,7 +2,7 @@
 % Please edit documentation in R/OptiDML.R
 \name{OptiDML}
 \alias{OptiDML}
-\title{OptiDML Main Pipeline}
+\title{OptiDML Main Interface}
 \usage{
 OptiDML(
   exposure_vcf,
@@ -14,22 +14,31 @@ OptiDML(
 )
 }
 \arguments{
-\item{exposure_vcf}{Exposure VCF file.}
+\item{exposure_vcf}{Exposure GWAS VCF file path.}
 
-\item{outcome_vcf}{Outcome VCF file.}
+\item{outcome_vcf}{Outcome GWAS VCF file path.}
 
-\item{exposure_id}{Exposure study ID.}
+\item{exposure_id}{Exposure study identifier.}
 
-\item{outcome_id}{Outcome study ID.}
+\item{outcome_id}{Outcome study identifier.}
 
-\item{p_threshold}{P threshold.}
+\item{p_threshold}{Instrument selection p threshold.}
 
-\item{F_threshold}{F statistic threshold.}
+\item{F_threshold}{Instrument strength threshold.}
 }
 \value{
-List.
+List containing:
+\describe{
+\item{model}{Fitted OptiDML model}
+\item{results}{Causal estimates}
+\item{harmonised_data}{Merged harmonized data}
+}
 }
 \description{
-Automated Double Machine Learning
-Mendelian Randomization analysis.
+Main entry function for OptiDML.
+}
+\details{
+Read exposure and outcome GWAS VCF data,
+harmonize variants and fit Double Machine
+Learning Mendelian Randomization models.
 }

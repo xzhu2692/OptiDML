@@ -2,16 +2,82 @@
 % Please edit documentation in R/read_gwas_vcf.R
 \name{read_gwas_vcf}
 \alias{read_gwas_vcf}
-\title{Read GWAS VCF File}
+\title{Read a GWAS-VCF file}
 \usage{
-read_gwas_vcf(file)
+read_gwas_vcf(file, filter_pass = TRUE, min_lp = 0)
 }
 \arguments{
-\item{file}{Path to VCF file.}
+\item{file}{Character. Path to a \code{.vcf} or \code{.vcf.gz} file.}
+
+\item{filter_pass}{Logical. Retain only variants where \code{FILTER} is
+\code{"PASS"} or \code{"."}. Default \code{TRUE}.}
+
+\item{min_lp}{Numeric. Minimum LP (\eqn{-\log_{10}p}) to keep.
+Use \code{0} to keep all variants. Default \code{0}.}
 }
 \value{
-Parsed GWAS data frame.
+A \code{data.frame} with one row per variant, columns:
+\describe{
+\item{SNP}{Variant ID (from SAMPLE \code{ID} field, falling back to VCF column 3).}
+\item{CHR}{Chromosome (standardised, no "chr" prefix).}
+\item{POS}{Integer base-pair position.}
+\item{effect_allele}{ALT allele (effect allele in GWAS-VCF).}
+\item{other_allele}{REF allele.}
+\item{beta.exposure}{Effect size (ES field).}
+\item{se.exposure}{Standard error (SE field).}
+\item{pval.exposure}{\eqn{p}-value (\eqn{10^{-LP}}).}
+\item{lp.exposure}{\eqn{-\log_{10}(p)} (LP field, retained for precision).}
+\item{af.exposure}{ALT allele frequency (AF field).}
+\item{samplesize.exposure}{Sample size (SS field, \code{NA} if absent).}
+}
+Attributes: \code{sample_name} (study identifier from VCF header).
 }
 \description{
-Read OpenGWAS VCF summary statistics.
+Parses a GWAS-VCF file (plain or gzip-compressed) following the
+GWAS-VCF specification (Lyon et al. 2021). The FORMAT field encodes
+summary statistics as colon-separated keys (\code{ES:SE:LP:AF:ID});
+the corresponding SAMPLE field holds the values. The p-value is
+recovered from the \code{LP} field as \eqn{p = 10^{-LP}}.
+}
+\section{Column layout (tab-delimited)}{
+
+\preformatted{
+Col  Field    Example             Notes
+ 1   CHROM    1                   Chromosome; "chr" prefix stripped
+ 2   POS      54676               Base-pair position (GRCh37/38)
+ 3   ID       rs2462492           Variant rsID
+ 4   REF      C                   Reference allele
+ 5   ALT      T                   Alternate allele = EFFECT allele
+ 6   QUAL     .                   Quality (usually "." in GWAS)
+ 7   FILTER   PASS                Variant filter status
+ 8   INFO     AF=0.399665         Semicolon key=value pairs
+ 9   FORMAT   ES:SE:LP:AF:ID      Colon-separated key names
+10   SAMPLE   -0.0022:0.0261:...  Values matching FORMAT order
+}
+
+FORMAT key definitions:
+\describe{
+\item{ES}{Effect size (beta) for the ALT allele.}
+\item{SE}{Standard error of ES; must be > 0.}
+\item{LP}{\eqn{-\log_{10}(p\text{-value})}; converted via \eqn{p = 10^{-LP}}.}
+\item{AF}{Allele frequency of ALT allele.}
+\item{ID}{Variant identifier (may equal VCF column 3).}
+\item{SS}{Sample size (optional).}
+}
+}
+
+\examples{
+\dontrun{
+  exp_dat <- read_gwas_vcf("ubm-a-848.vcf.gz")
+  out_dat <- read_gwas_vcf("UKB-b-4564.vcf.gz")
+}
+
+}
+\references{
+Lyon MS, et al. (2021). The variant call format provides efficient and
+robust storage of GWAS summary statistics.
+\emph{Genome Biology}, 22, 32.
+}
+\seealso{
+\code{\link{filter_iv}}, \code{\link{harmonise_gwas}}
 }

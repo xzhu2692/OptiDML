@@ -2,16 +2,16 @@
 % Please edit documentation in R/feature_importance.R
 \name{feature_importance}
 \alias{feature_importance}
-\title{Feature Importance}
+\title{Feature importance extraction}
 \usage{
 feature_importance(model)
 }
 \arguments{
-\item{model}{DML model.}
+\item{model}{Fitted OptiDML model}
 }
 \value{
-Data frame.
+Feature importance table
 }
 \description{
-Extract variable importance from DML learners.
+Feature importance extraction
 }

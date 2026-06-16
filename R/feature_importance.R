@@ -1,35 +1,56 @@
-#' Feature Importance
+#' Feature importance extraction
 #'
-#' Extract variable importance from DML learners.
+#' @param model Fitted OptiDML model
 #'
-#' @param model DML model.
-#'
-#' @return Data frame.
-#'
+#' @return Feature importance table
 #' @export
 
 feature_importance <- function(model){
 
-  folds <- model$model$models$ml_l$beta.exposure[[1]]
+    if(is.null(model$model)){
+        stop("No underlying model found.")
+    }
 
-  imp_list <- lapply(
-    folds,
-    function(x)
-      x$model$model$variable.importance
-  )
+    fit <- model$model
 
-  imp_mat <- do.call(
-    cbind,
-    imp_list
-  )
+    imp_list <- list()
 
-  imp_mean <- rowMeans(imp_mat)
+    if("learner" %in% class(fit$ml_l)){
 
-  data.frame(
-    Feature = names(imp_mean),
-    Importance = as.numeric(imp_mean)
-  ) |>
-    dplyr::arrange(
-      dplyr::desc(Importance)
+        if(requireNamespace(
+            "xgboost",
+            quietly=TRUE
+        )){
+
+            imp <- xgboost::xgb.importance(
+                model=fit$ml_l$model
+            )
+
+            imp_list[[1]] <- stats::setNames(
+                imp$Gain,
+                imp$Feature
+            )
+
+        }
+
+    }
+
+    if(length(imp_list)==0){
+
+        return(
+            data.frame(
+                Feature=NA,
+                Importance=NA
+            )
+        )
+
+    }
+
+    vals <- unlist(imp_list)
+
+    data.frame(
+        Feature=names(vals),
+        Importance=as.numeric(vals)
     )
+
 }

@@ -9,23 +9,14 @@ extract_results <- function(result){
 
     model <- result$model
 
-    data.frame(
+    ci <- model$confint()
 
-        Estimate =
-            model$coef,
-
-        SE =
-            model$se,
-
-        P.value =
-            model$pval,
-
-        CI.lower =
-            model$confint()[1],
-
-        CI.upper =
-            model$confint()[2]
-
-    )
+data.frame(
+    Estimate = model$coef,
+    SE       = model$se,
+    P.value  = model$pval,
+    CI.lower = ci[1,1],
+    CI.upper = ci[1,2]
+)
 
 }

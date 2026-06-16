@@ -1,152 +1,74 @@
 #' Run OptiDML
 #'
-#' Double Machine Learning for Mendelian Randomization.
+#' Double Machine Learning estimator for Mendelian Randomization.
 #'
-#' @param data Harmonised GWAS data.
+#' @param data Harmonised GWAS dataset.
 #' @param n_folds Number of folds.
+#' @param learner Machine learning learner.
 #'
-#' @return DoubleML model.
+#' @return An OptiDML result object.
 #'
 #' @export
 
-run_dml <- function(
-    data,
-    n_folds = 5
-){
-
-    if(nrow(data) < 3){
-
-        stop(
-            paste(
-                "Too few SNPs for DML:",
-                nrow(data)
-            )
-        )
-
-    }
-
-    # ==========================
-    # Feature Engineering
-    # ==========================
-
+run_dml <- function(data, n_folds = 5, learner = "ranger") {
     data <- create_features(data)
-
-    # ==========================
-    # SNP Weights
-    # ==========================
-
-    weights <- calculate_weights(data)
-
-    # ==========================
-    # Build DML Dataset
-    # ==========================
-
     dml_data <- data.frame(
+        y    = data$beta.outcome,
+        d    = data$beta.exposure,
+        se   = data$se.exposure,
+        af   = data$af.exposure,
+        F    = data$F_statistic,
+        z    = data$z_exposure,
+        absb = data$abs_beta_exposure,
+        logF = data$logF
+    ) |> stats::na.omit()
 
-        beta.outcome =
-            data$beta.outcome,
-
-        beta.exposure =
-            data$beta.exposure,
-
-        se.exposure =
-            data$se.exposure,
-
-        af.exposure =
-            data$af.exposure,
-
-        F_statistic =
-            data$F_statistic,
-
-        z_exposure =
-            data$z_exposure,
-
-        abs_beta_exposure =
-            data$abs_beta_exposure,
-
-        logF =
-            data$logF
-
-    )
-
-    dml_data <- stats::na.omit(dml_data)
-
-    # ==========================
-    # DoubleML Object
-    # ==========================
-
+    ml  <- select_learner(learner)           # 已有这个函数
     obj <- DoubleML::DoubleMLData$new(
-
-        data = dml_data,
-
-        y_col = "beta.outcome",
-
-        d_cols = "beta.exposure",
-
-        x_cols = c(
-            "se.exposure",
-            "af.exposure",
-            "F_statistic",
-            "z_exposure",
-            "abs_beta_exposure",
-            "logF"
-        )
-
+        data   = dml_data,
+        y_col  = "y",
+        d_cols = "d",
+        x_cols = c("se","af","F","z","absb","logF")
     )
-
-    # ==========================
-    # Learners
-    # ==========================
-
-    learner_l <- mlr3::lrn(
-        "regr.ranger",
-        num.trees = 500,
-        importance = "impurity"
-    )
-
-    learner_m <- mlr3::lrn(
-        "regr.ranger",
-        num.trees = 500,
-        importance = "impurity"
-    )
-
-    # ==========================
-    # DML Model
-    # ==========================
-
     model <- DoubleML::DoubleMLPLR$new(
-
-        data = obj,
-
-        ml_l = learner_l,
-
-        ml_m = learner_m,
-
+        data   = obj,
+        ml_l   = ml,
+        ml_m   = ml,
         n_folds = n_folds
-
     )
+    model$fit(store_models = TRUE)
 
-    model$fit(
-        store_models = TRUE,
-        store_predictions = TRUE
+    structure(
+        list(
+            # ── 标准化接口（下游函数只依赖这些）──
+            estimate = model$coef[1],
+            se       = model$se[1],
+            p        = model$pval[1],
+            ci_lower = model$coef[1] - 1.96 * model$se[1],
+            ci_upper = model$coef[1] + 1.96 * model$se[1],
+            n        = nrow(dml_data),
+            learner  = learner,
+            n_folds  = n_folds,
+            # ── 原始对象（高级用户 / diagnostics 用）──
+            model    = model,
+            data     = dml_data
+        ),
+        class = "optidml_result"
     )
+}
 
-    # ==========================
-    # Store Metadata
-    # ==========================
+# 顺手加 print 方法
+#' Print OptiDML Result
+#'
+#' @param x OptiDML result object.
+#' @param ... Additional arguments.
+#'
+#' @export
 
-    attr(model, "weights") <- weights
-
-    attr(model, "dml_data") <- dml_data
-
-    attr(model, "learner_l") <- learner_l
-
-    attr(model, "learner_m") <- learner_m
-
-    # ==========================
-    # Return Standard DML Object
-    # ==========================
-
-    return(model)
-
+print.optidml_result <- function(x, ...) {
+    cat(sprintf(
+        "OptiDML estimate: %.4f (SE: %.4f, P: %.3g)\n95%% CI: [%.4f, %.4f]  n = %d\n",
+        x$estimate, x$se, x$p, x$ci_lower, x$ci_upper, x$n
+    ))
+    invisible(x)
 }

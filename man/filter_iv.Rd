@@ -2,20 +2,73 @@
 % Please edit documentation in R/filter_iv.R
 \name{filter_iv}
 \alias{filter_iv}
-\title{Filter Instrumental Variables}
+\title{Filter instrumental variables (IVs)}
 \usage{
-filter_iv(exposure_data, p_threshold = 1e-05, F_threshold = 10)
+filter_iv(
+  data,
+  p_threshold = 5e-08,
+  F_threshold = 10,
+  min_af = 0.01,
+  max_af = 0.99
+)
 }
 \arguments{
-\item{exposure_data}{Exposure GWAS data.}
+\item{data}{A \code{data.frame} from \code{\link{read_gwas_vcf}}
+with columns \code{pval.exposure}, \code{beta.exposure},
+\code{se.exposure}, and optionally \code{af.exposure}.}
 
-\item{p_threshold}{P-value threshold.}
+\item{p_threshold}{Numeric. Maximum p-value for instrument selection.
+Default \code{5e-8} (genome-wide significance). Use \code{1e-5} for
+less stringent selection.}
 
-\item{F_threshold}{F statistic threshold.}
+\item{F_threshold}{Numeric. Minimum F-statistic threshold for instrument
+strength. Instruments with \eqn{F < 10} are considered weak.
+Default \code{10}.}
+
+\item{min_af}{Numeric. Minimum allele frequency. SNPs with
+\code{af.exposure < min_af} are removed. Default \code{0.01} (1\\%).
+Set to \code{0} to disable.}
+
+\item{max_af}{Numeric. Maximum allele frequency. Default \code{0.99}.
+Set to \code{1} to disable.}
 }
 \value{
-Filtered SNP dataset.
+A filtered \code{data.frame} with additional columns:
+\describe{
+\item{z_exposure}{Z-score: \eqn{\hat\beta / SE}.}
+\item{F_statistic}{Instrument F-statistic: \eqn{z^2}.}
+\item{abs_beta_exposure}{Absolute value of \code{beta.exposure}.}
+\item{logF}{\eqn{\log(F + 1)}, used as a DML feature.}
+}
 }
 \description{
-Select SNPs based on significance and F-statistic.
+Applies genome-wide significance, instrument strength, and optional
+allele-frequency filters to a GWAS dataset returned by
+\code{\link{read_gwas_vcf}}, prior to harmonisation and MR analysis.
+}
+\details{
+The F-statistic is approximated as the squared Z-score from the
+exposure GWAS (\eqn{F \approx z^2 = (\hat\beta / SE)^2}), which is
+standard practice for summary-data MR. The exact F-statistic from
+individual-level data is unavailable in summary-data settings.
+}
+\examples{
+\dontrun{
+  exp_dat <- read_gwas_vcf("ubm-a-848.vcf.gz")
+
+  # Standard genome-wide filter
+  exp_iv  <- filter_iv(exp_dat)
+
+  # Relaxed p threshold for rare disease
+  exp_iv  <- filter_iv(exp_dat, p_threshold = 1e-5, F_threshold = 20)
+}
+
+}
+\references{
+Burgess S, Thompson SG (2011). Avoiding bias from weak instruments in
+Mendelian randomization studies.
+\emph{International Journal of Epidemiology}, 40(3), 755-764.
+}
+\seealso{
+\code{\link{read_gwas_vcf}}, \code{\link{harmonise_gwas}}
 }

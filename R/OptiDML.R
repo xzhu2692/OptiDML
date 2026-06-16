@@ -1,16 +1,24 @@
-#' OptiDML Main Pipeline
+#' OptiDML Main Interface
 #'
-#' Automated Double Machine Learning
-#' Mendelian Randomization analysis.
+#' Main entry function for OptiDML.
 #'
-#' @param exposure_vcf Exposure VCF file.
-#' @param outcome_vcf Outcome VCF file.
-#' @param exposure_id Exposure study ID.
-#' @param outcome_id Outcome study ID.
-#' @param p_threshold P threshold.
-#' @param F_threshold F statistic threshold.
+#' Read exposure and outcome GWAS VCF data,
+#' harmonize variants and fit Double Machine
+#' Learning Mendelian Randomization models.
 #'
-#' @return List.
+#' @param exposure_vcf Exposure GWAS VCF file path.
+#' @param outcome_vcf Outcome GWAS VCF file path.
+#' @param exposure_id Exposure study identifier.
+#' @param outcome_id Outcome study identifier.
+#' @param p_threshold Instrument selection p threshold.
+#' @param F_threshold Instrument strength threshold.
+#'
+#' @return List containing:
+#' \describe{
+#' \item{model}{Fitted OptiDML model}
+#' \item{results}{Causal estimates}
+#' \item{harmonised_data}{Merged harmonized data}
+#' }
 #'
 #' @export
 
@@ -20,20 +28,28 @@ OptiDML <- function(
     outcome_vcf,
     exposure_id,
     outcome_id,
-    p_threshold = 5e-8,
-    F_threshold = 10
+    p_threshold=5e-8,
+    F_threshold=10
 
 ){
 
-    message("Reading exposure data...")
+    message(
+        "Reading exposure data..."
+    )
 
     exp_raw <-
-        read_gwas_vcf(exposure_vcf)
+        read_gwas_vcf(
+            exposure_vcf
+        )
 
-    message("Reading outcome data...")
+    message(
+        "Reading outcome data..."
+    )
 
     out_raw <-
-        read_gwas_vcf(outcome_vcf)
+        read_gwas_vcf(
+            outcome_vcf
+        )
 
     exp_col <-
         get_study_column(
@@ -84,17 +100,13 @@ OptiDML <- function(
             model
         )
 
-    return(
+    list(
 
-        list(
+        model=model,
 
-            model = model,
+        results=results,
 
-            results = results,
-
-            harmonised_data = merged
-
-        )
+        harmonised_data=merged
 
     )
 

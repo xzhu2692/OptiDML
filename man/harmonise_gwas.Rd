@@ -2,10 +2,83 @@
 % Please edit documentation in R/harmonise_gwas.R
 \name{harmonise_gwas}
 \alias{harmonise_gwas}
-\title{Harmonise Exposure and Outcome GWAS}
+\title{Harmonise exposure and outcome GWAS summary data}
 \usage{
-harmonise_gwas(exposure_data, outcome_data)
+harmonise_gwas(
+  exp_dat,
+  out_dat,
+  palindrome_action = "af",
+  palindrome_af_tol = 0.08
+)
+}
+\arguments{
+\item{exp_dat}{A \code{data.frame} from \code{\link{filter_iv}}
+(exposure instruments, with \code{effect_allele}, \code{other_allele},
+\code{beta.exposure}, \code{se.exposure}, \code{pval.exposure},
+\code{af.exposure}).}
+
+\item{out_dat}{A \code{data.frame} from \code{\link{read_gwas_vcf}}
+(outcome dataset; same column structure as exposure).}
+
+\item{palindrome_action}{Character. How to handle palindromic SNPs:
+\code{"af"} (resolve by allele frequency, exclude if AF is near 0.5),
+or \code{"exclude"} (always exclude). Default \code{"af"}.}
+
+\item{palindrome_af_tol}{Numeric. If \code{palindrome_action = "af"},
+SNPs with allele frequency within \code{palindrome_af_tol} of 0.5 are
+excluded. Default \code{0.08} (i.e., exclude if \eqn{|AF - 0.5| < 0.08}).}
+}
+\value{
+A \code{data.frame} with one row per harmonised instrument and
+all exposure columns (\code{beta.exposure}, etc.) plus outcome columns:
+\describe{
+\item{beta.outcome}{Harmonised outcome effect size.}
+\item{se.outcome}{Outcome standard error.}
+\item{pval.outcome}{Outcome p-value.}
+\item{lp.outcome}{\eqn{-\log_{10}(p)} for outcome.}
+\item{af.outcome}{Outcome allele frequency (harmonised).}
+\item{samplesize.outcome}{Outcome sample size (\code{NA} if absent).}
+\item{action}{Integer code: 1 = kept as-is, 2 = beta flipped,
+3 = palindromic-AF resolved, -1 = excluded.}
+}
 }
 \description{
-Harmonise Exposure and Outcome GWAS
+Merges exposure and outcome datasets on shared SNP IDs, then aligns
+alleles so that the same physical allele serves as the effect allele in
+both datasets. The function handles four cases:
+}
+\details{
+\enumerate{
+\item \strong{Same strand, same coding} (exp ALT = out ALT): no action.
+\item \strong{Same strand, swapped coding} (exp ALT = out REF): flip
+outcome beta and allele frequency.
+\item \strong{Opposite strand, same coding} (exp ALT = complement of
+out ALT): no action (equivalent to case 1 after strand flip).
+\item \strong{Opposite strand, swapped coding} (exp ALT = complement
+of out REF): flip outcome (equivalent to case 2 after strand flip).
+\item \strong{Palindromic SNPs} (A/T or C/G): allele assignment is
+ambiguous; resolved via allele-frequency check or excluded.
+\item \strong{Incompatible alleles}: excluded.
+}
+}
+\examples{
+\dontrun{
+  exp_iv  <- filter_iv(read_gwas_vcf("ubm-a-848.vcf.gz"))
+  out_dat <- read_gwas_vcf("UKB-b-4564.vcf.gz")
+  merged  <- harmonise_gwas(exp_iv, out_dat)
+  nrow(merged)  # instruments retained
+}
+
+}
+\references{
+Hartley AE, et al. (2018). Results from the UK Biobank GWAS of
+common traits. \emph{Genome Biology}.
+
+Hemani G, et al. (2018). The MR-Base platform supports systematic
+causal inference across the human phenome.
+\emph{eLife}, 7, e34408.
+}
+\seealso{
+\code{\link{read_gwas_vcf}}, \code{\link{filter_iv}},
+\code{\link{run_dml}}
 }

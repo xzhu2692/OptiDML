@@ -6,6 +6,14 @@
 \usage{
 bootstrap_dml(data, n_boot = 100)
 }
+\arguments{
+\item{data}{Harmonised GWAS data}
+
+\item{n_boot}{Number of bootstrap iterations}
+}
+\value{
+Numeric vector of bootstrap estimates
+}
 \description{
-Bootstrap confidence interval.
+Bootstrap confidence interval
 }

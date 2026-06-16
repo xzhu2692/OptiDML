@@ -6,6 +6,12 @@
 \usage{
 extract_bootstrap_results(x)
 }
+\arguments{
+\item{x}{Bootstrap estimates}
+}
+\value{
+Data frame
+}
 \description{
-Extract Bootstrap Results
+Summarise bootstrap estimates
 }

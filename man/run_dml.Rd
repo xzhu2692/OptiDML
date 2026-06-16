@@ -4,16 +4,18 @@
 \alias{run_dml}
 \title{Run OptiDML}
 \usage{
-run_dml(data, n_folds = 5)
+run_dml(data, n_folds = 5, learner = "ranger")
 }
 \arguments{
-\item{data}{Harmonised GWAS data.}
+\item{data}{Harmonised GWAS dataset.}
 
 \item{n_folds}{Number of folds.}
+
+\item{learner}{Machine learning learner.}
 }
 \value{
-DoubleML model.
+An OptiDML result object.
 }
 \description{
-Double Machine Learning for Mendelian Randomization.
+Double Machine Learning estimator for Mendelian Randomization.
 }

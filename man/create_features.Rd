@@ -2,16 +2,46 @@
 % Please edit documentation in R/create_features.R
 \name{create_features}
 \alias{create_features}
-\title{Create SNP Features for DML}
+\title{Create DML feature matrix from harmonised GWAS data}
 \usage{
 create_features(data)
 }
 \arguments{
-\item{data}{Harmonised GWAS data.}
+\item{data}{A harmonised \code{data.frame} from \code{\link{harmonise_gwas}},
+containing at minimum \code{beta.exposure} and \code{se.exposure}.}
 }
 \value{
-Data frame with engineered features.
+The input \code{data.frame} with four additional (or updated) columns:
+\code{z_exposure}, \code{F_statistic}, \code{abs_beta_exposure}, \code{logF}.
 }
 \description{
-Generate SNP-level covariates.
+Computes instrument-strength and allele-frequency features used as
+covariates in the Double Machine Learning nuisance models. These features
+partial out heterogeneity in instrument quality (F-statistic, SE, AF)
+from both the exposure and outcome residuals.
+}
+\section{Features added}{
+
+\describe{
+\item{z_exposure}{Z-score: \eqn{z = \hat\beta_X / SE_X}.}
+\item{F_statistic}{Instrument strength: \eqn{F \approx z^2}.}
+\item{abs_beta_exposure}{Absolute effect size \eqn{|\hat\beta_X|}.}
+\item{logF}{\eqn{\log(F + 1)} (log-transforms the skewed F distribution).}
+}
+If \code{F_statistic} or \code{z_exposure} already exist in \code{data}
+(e.g., from \code{\link{filter_iv}}), they are recomputed to ensure
+consistency with the current \code{beta.exposure} and \code{se.exposure}
+columns (which may have changed during harmonisation).
+}
+
+\examples{
+\dontrun{
+  merged   <- harmonise_gwas(exp_iv, out_dat)
+  feat_dat <- create_features(merged)
+  names(feat_dat)  # includes z_exposure, F_statistic, ...
+}
+
+}
+\seealso{
+\code{\link{filter_iv}}, \code{\link{run_dml}}
 }

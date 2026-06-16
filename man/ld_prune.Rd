@@ -2,16 +2,20 @@
 % Please edit documentation in R/ld_prune.R
 \name{ld_prune}
 \alias{ld_prune}
-\title{LD Pruning}
+\title{LD Clumping for Instrumental Variables}
 \usage{
-ld_prune(data, r2 = 0.01, kb = 10000)
+ld_prune(exposure_data, clump_kb = 10000, clump_r2 = 0.001)
 }
 \arguments{
-\item{data}{Exposure data}
+\item{exposure_data}{Exposure dataset.}
+
+\item{clump_kb}{Window size.}
+
+\item{clump_r2}{LD threshold.}
 }
 \value{
-Pruned data
+Independent SNPs.
 }
 \description{
-Remove duplicated SNPs
+Remove correlated SNPs.
 }

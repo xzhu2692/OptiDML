@@ -2,20 +2,21 @@
 % Please edit documentation in R/parse_vcf.R
 \name{parse_vcf}
 \alias{parse_vcf}
-\title{Parse GWAS VCF Data}
+\title{Parse GWAS VCF}
 \usage{
-parse_vcf(dt, col_study, is_exposure = FALSE)
+parse_vcf(vcf_data, study_col, exposure = TRUE)
 }
 \arguments{
-\item{dt}{Data frame imported from VCF.}
+\item{vcf_data}{Data frame from read_gwas_vcf()}
 
-\item{col_study}{Study column name.}
+\item{study_col}{Study column name}
 
-\item{is_exposure}{Logical indicating whether the data is exposure GWAS.}
+\item{exposure}{Logical}
 }
 \value{
-A parsed GWAS data frame.
+Parsed GWAS data frame
 }
 \description{
-Parse GWAS summary statistics stored in VCF format.
+Convert GWAS-VCF records into
+OptiDML standardized format.
 }

@@ -2,16 +2,28 @@
 % Please edit documentation in R/generate_report.R
 \name{generate_report}
 \alias{generate_report}
-\title{Generate Analysis Report}
+\title{Generate OptiDML Report}
 \usage{
-generate_report(model)
+generate_report(model, data, bootstrap = NULL, file = "OptiDML_report.html")
 }
 \arguments{
-\item{data}{input data}
-}
-\value{
-a summary table
+\item{model}{Output of run_dml()}
+
+\item{data}{Harmonised GWAS data}
+
+\item{bootstrap}{Optional bootstrap vector}
+
+\item{file}{Output HTML file
+
+Output format}
 }
 \description{
-This function generates a report from MR-DML results.
+Fully self-contained report generator:
+\itemize{
+\item HTML report
+\item optional PDF
+\item OLS/WLS comparison
+\item bootstrap summary
+\item publication-ready text
+}
 }

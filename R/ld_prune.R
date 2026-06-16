@@ -1,22 +1,43 @@
-#' LD Pruning
+#' LD Clumping for Instrumental Variables
 #'
-#' Remove duplicated SNPs
+#' Remove correlated SNPs.
 #'
-#' @param data Exposure data
+#' @param exposure_data Exposure dataset.
+#' @param clump_kb Window size.
+#' @param clump_r2 LD threshold.
 #'
-#' @return Pruned data
+#' @return Independent SNPs.
 #' @export
 
 ld_prune <- function(
-    data,
-    r2 = 0.01,
-    kb = 10000
+    exposure_data,
+    clump_kb = 10000,
+    clump_r2 = 0.001
 ){
 
-    message(
-        "LD pruning module will be integrated with PLINK."
+    tmp <- data.frame(
+
+        SNP =
+            exposure_data$SNP_id,
+
+        pval =
+            exposure_data$pval
+
     )
 
-    data
+    clumped <- TwoSampleMR::clump_data(
+
+        tmp,
+
+        clump_kb = clump_kb,
+
+        clump_r2 = clump_r2
+
+    )
+
+    exposure_data[
+        exposure_data$SNP_id %in%
+            clumped$SNP,
+    ]
 
 }
