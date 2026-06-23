@@ -12,19 +12,31 @@
 #' @param p_threshold P-value threshold for IV selection.
 #' @param F_threshold Minimum F statistic threshold.
 #' @param n_boot Number of bootstrap iterations.
-#' @param learner Machine learning learner.
+#' @param learner Machine learning learner (currently unused, kept for compatibility).
 #' @param output_dir Output directory.
 #'
 #' @importFrom utils write.csv
 #'
 #' @return A list containing:
 #' \describe{
-#'   \item{model}{DoubleML model}
-#'   \item{bootstrap}{Bootstrap results}
-#'   \item{results}{Main causal estimates}
-#'   \item{importance}{Feature importance table}
-#'   \item{comparison}{Comparison of methods}
-#'   \item{sensitivity}{Sensitivity analysis results}
+#'   \item{model}{DoubleML model fitted via adaptive ensemble.}
+#'   \item{ensemble}{The adaptive ensemble object.}
+#'   \item{bootstrap}{Bootstrap results (aggregated).}
+#'   \item{results}{Main causal estimates.}
+#'   \item{importance}{Feature importance table.}
+#'   \item{comparison}{Comparison of MR methods.}
+#'   \item{steiger}{Steiger test results.}
+#'   \item{presso}{MR‑PRESSO test results.}
+#'   \item{stability}{Stability selection results.}
+#'   \item{bayesian}{Bayesian uncertainty quantification.}
+#'   \item{shap}{SHAP importance values.}
+#'   \item{snp_influence}{SNP influence diagnostics.}
+#'   \item{confidence}{Confidence diagnostics (stability + Bayesian).}
+#'   \item{ppc}{Posterior predictive check results.}
+#'   \item{snp_uncertainty}{SNP-level uncertainty.}
+#'   \item{posterior}{Posterior causal distribution.}
+#'   \item{ensemble_simple}{Simple ensemble DML (equal weights).}
+#'   \item{selection}{Automatically selected learner type.}
 #' }
 #'
 #' @export
@@ -57,11 +69,13 @@ pipeline_optidml <- function(
     # 4. LD PRUNE (optional)
     merged <- ld_prune(merged)
 
-    # 5. RUN DML
-    model <- run_dml(
-        merged,
-        learner = learner
-    )
+    # 5. ADAPTIVE ENSEMBLE DML
+    selection <- auto_select_learner(merged)
+    ensemble <- adaptive_ensemble(merged)   # 返回自适应集成模型
+    model <- ensemble                       # 保持向后兼容
+    stability <- stability_selection(merged)
+    bayes <- bayesian_uncertainty(model$estimate, model$se)   # 仅此一次定义
+    ppc <- posterior_predictive_check(model)
 
     # 6. BOOTSTRAP
     boot <- bootstrap_dml(
@@ -83,8 +97,24 @@ pipeline_optidml <- function(
         height = 5
     )
 
-    # 8. FEATURE IMPORTANCE
+    # 8. FEATURE IMPORTANCE & DIAGNOSTICS
     imp <- feature_importance(model)
+    shap <- shap_importance(model)
+    snp_diag <- snp_influence(merged)
+    conf <- causal_confidence(
+        model = model,
+        stability = stability,
+        bayesian = bayes
+    )
+
+    # 生成补充图表
+    generate_supplement_figures(
+        obj = list(
+            confidence = conf,
+            snp_influence = snp_diag
+        ),
+        output_dir = output_dir
+    )
 
     # 9. REPORT
     generate_report(
@@ -93,32 +123,54 @@ pipeline_optidml <- function(
         file = file.path(output_dir, "OptiDML_report.html")
     )
 
-    # 10. PAPER OUTPUT (NEW)
+    # 10. PAPER OUTPUT
     write_paper_text(
         model = model,
         bootstrap = boot_res,
         file = file.path(output_dir, "manuscript_results.txt")
     )
 
-    # 11. SENSITIVITY
+    # 11. SENSITIVITY (Steiger + PRESSO)
     sensitivity <- run_sensitivity(merged)
+    steiger_res <- sensitivity$steiger
+    presso_res  <- sensitivity$presso
+
+    # 12. ADDITIONAL DIAGNOSTICS (no duplicate bayes)
+    snp_u <- snp_uncertainty(merged)
+    post <- posterior_causal_distribution(model, boot_res)
+    ens <- ensemble_dml(merged)   # 简单平均集成
 
     # ------------------------------------------------------------------
-    # 12. SUPPLEMENTARY MATERIAL
-    # Combine all results into one list for easier handling
+    controls <- control_analysis(merged)
+
+validation <- benchmark_validation(
+    n_sim = 20
+)
+	
+	# Build final return list
     res <- list(
-        model = model,
-        bootstrap = boot_res,
-        results = main_res,
-        importance = imp,
-        comparison = comparison,
-        sensitivity = sensitivity
+        model          = model,
+        ensemble       = ensemble,           # 自适应集成
+        bootstrap      = boot_res,
+        results        = main_res,
+        importance     = imp,
+        comparison     = comparison,
+        steiger        = steiger_res,
+        presso         = presso_res,
+        stability      = stability,
+        bayesian       = bayes,              # 正确的 bayes
+        shap           = shap,
+        snp_influence  = snp_diag,
+        confidence     = conf,
+        ppc            = ppc,
+        snp_uncertainty = snp_u,
+        posterior      = post,
+        ensemble_simple = ens,               # 简单集成，避免重复名称
+        selection      = selection,
+		controls = controls,
+        validation = validation
     )
-
-    # Generate supplementary tables/figures using the complete results
-    generate_supplement(results = res, dir = output_dir)
     # ------------------------------------------------------------------
 
-    # Return the same list
     return(res)
 }

@@ -2,13 +2,23 @@
 % Please edit documentation in R/select_learner.R
 \name{select_learner}
 \alias{select_learner}
-\title{Select Learner}
+\title{Select Learner(s)}
 \usage{
 select_learner(type)
 }
 \arguments{
-\item{type}{Learner type}
+\item{type}{Character string specifying the learner type. Supported values:
+\itemize{
+\item \code{"ranger"} – Random forest using \pkg{ranger}.
+\item \code{"glmnet"} – Elastic-net regression with cross-validation.
+\item \code{"xgboost"} – Gradient boosting with XGBoost.
+\item \code{"ensemble"} – A list of three learners: ranger, glmnet, and xgboost.
+}}
+}
+\value{
+Either a single \code{mlr3::Learner} object (for \code{"ranger"}, \code{"glmnet"}, \code{"xgboost"})
+or a named list of three learners (for \code{"ensemble"}).
 }
 \description{
-Select Learner
+Select one or more machine learning learners for Double Machine Learning.
 }

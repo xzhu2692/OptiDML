@@ -7,4 +7,6 @@
 #'
 #' @importFrom stats lm coef sd median density pnorm quantile na.omit reorder
 #' @importFrom utils capture.output head write.csv
+#' @import glmnet
+#' @import mlr3learners
 "_PACKAGE"

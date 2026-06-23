@@ -2,16 +2,16 @@
 % Please edit documentation in R/plot_leave_one_out.R
 \name{plot_leave_one_out}
 \alias{plot_leave_one_out}
-\title{Plot Leave-One-Out}
+\title{Plot leave-one-out analysis}
 \usage{
-plot_leave_one_out(x)
+plot_leave_one_out(loo)
 }
 \arguments{
-\item{x}{Leave-one-out results (data frame with columns 'Removed' and 'Estimate').}
+\item{loo}{Leave-one-out table with columns \code{Removed} and \code{Estimate}.}
 }
 \value{
 A ggplot object.
 }
 \description{
-Plot Leave-One-Out
+Plot leave-one-out analysis
 }

@@ -14,18 +14,20 @@ for Mendelian Randomization.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/yourname/OptiDML}
-  \item Report bugs at \url{https://github.com/yourname/OptiDML/issues}
+  \item \url{https://github.com/xzhu2692/OptiDML}
+  \item Report bugs at \url{https://github.com/xzhu2692/OptiDML/issues}
+}
+
+
+Useful links:
+\itemize{
+  \item \url{https://github.com/xzhu2692/OptiDML}
+  \item Report bugs at \url{https://github.com/xzhu2692/OptiDML/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Your Name \email{you@email.com} (\href{https://orcid.org/0000-0000-0000-0000}{ORCID})
-
-Authors:
-\itemize{
-  \item Your Name \email{you@email.com} (\href{https://orcid.org/0000-0000-0000-0000}{ORCID})
-}
+\strong{Maintainer}: Xiao Zhu \email{xzhu3692@gmail.com} (\href{https://orcid.org/0000-0002-1737-3386}{ORCID})
 
 }
 \keyword{internal}

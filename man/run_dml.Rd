@@ -4,17 +4,23 @@
 \alias{run_dml}
 \title{Run OptiDML}
 \usage{
-run_dml(data, n_folds = 5, learner = "ranger")
+run_dml(data, n_folds = 5, learner = "ranger", ensemble = FALSE)
 }
 \arguments{
 \item{data}{Harmonised GWAS dataset.}
 
-\item{n_folds}{Number of folds.}
+\item{n_folds}{Number of folds for cross-fitting.}
 
-\item{learner}{Machine learning learner.}
+\item{learner}{Machine learning learner. Supports \code{"ranger"}, \code{"glmnet"},
+\code{"xgboost"}, \code{"ensemble"}, or \code{"auto"}. If \code{"auto"}, the learner is
+automatically selected based on data characteristics (small sample → ranger,
+high dimensional → glmnet, normal → ensemble). Ignored when \code{ensemble = TRUE}.}
+
+\item{ensemble}{Logical, whether to use ensemble learning. If \code{TRUE}, \code{learner}
+is ignored and an ensemble learner is constructed via \code{ensemble_learner()}.}
 }
 \value{
-An OptiDML result object.
+An OptiDML result object of class \code{optidml_result}.
 }
 \description{
 Double Machine Learning estimator for Mendelian Randomization.

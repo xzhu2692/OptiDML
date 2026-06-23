@@ -25,19 +25,31 @@ pipeline_optidml(
 
 \item{n_boot}{Number of bootstrap iterations.}
 
-\item{learner}{Machine learning learner.}
+\item{learner}{Machine learning learner (currently unused, kept for compatibility).}
 
 \item{output_dir}{Output directory.}
 }
 \value{
 A list containing:
 \describe{
-\item{model}{DoubleML model}
-\item{bootstrap}{Bootstrap results}
-\item{results}{Main causal estimates}
-\item{importance}{Feature importance table}
-\item{comparison}{Comparison of methods}
-\item{sensitivity}{Sensitivity analysis results}
+\item{model}{DoubleML model fitted via adaptive ensemble.}
+\item{ensemble}{The adaptive ensemble object.}
+\item{bootstrap}{Bootstrap results (aggregated).}
+\item{results}{Main causal estimates.}
+\item{importance}{Feature importance table.}
+\item{comparison}{Comparison of MR methods.}
+\item{steiger}{Steiger test results.}
+\item{presso}{MR‑PRESSO test results.}
+\item{stability}{Stability selection results.}
+\item{bayesian}{Bayesian uncertainty quantification.}
+\item{shap}{SHAP importance values.}
+\item{snp_influence}{SNP influence diagnostics.}
+\item{confidence}{Confidence diagnostics (stability + Bayesian).}
+\item{ppc}{Posterior predictive check results.}
+\item{snp_uncertainty}{SNP-level uncertainty.}
+\item{posterior}{Posterior causal distribution.}
+\item{ensemble_simple}{Simple ensemble DML (equal weights).}
+\item{selection}{Automatically selected learner type.}
 }
 }
 \description{

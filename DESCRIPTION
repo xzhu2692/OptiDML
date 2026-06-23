@@ -6,11 +6,10 @@ Authors@R: c(
     person("Xiao", "Zhu",
            email = "xzhu3692@gmail.com",
            role  = c("aut", "cre"),
-           comment = c(ORCID = "0000-0000-0000-0000")))
+           comment = c(ORCID = "0000-0002-1737-3386")))
 Description: OptiDML integrates classical Mendelian Randomization,
     robust MR methods, and machine-learning-based DoubleML
     estimators into a unified pipeline.
-License: MIT + file LICENSE
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
@@ -19,19 +18,27 @@ Depends:
     R (>= 4.1.0)
 Imports:
     DoubleML (>= 0.5.0),
-    mlr3 (>= 0.16.0),
     ggplot2 (>= 3.4.0),
-    TwoSampleMR,
+    glmnet,
+    mlr3 (>= 0.16.0),
+    mlr3learners,
+    mlr3pipelines,
     ranger,
-    xgboost
+    TwoSampleMR,
+    xgboost,
+	reshape2,
+    plotly,
+    htmlwidgets,
+	igraph
 Suggests:
     testthat (>= 3.0.0),
     knitr,
     rmarkdown,
     covr,
-    glmnet,
-	MRPRESSO
-URL: https://github.com/yourname/OptiDML
-BugReports: https://github.com/yourname/OptiDML/issues
+    MRPRESSO
+URL: https://github.com/xzhu2692/OptiDML
+BugReports: https://github.com/xzhu2692/OptiDML/issues
 Config/roxygen2/version: 8.0.0
 Config/testthat/edition: 3
+VignetteBuilder: knitr
+RoxygenNote: 7.3.2

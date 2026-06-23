@@ -1,0 +1,45 @@
+---
+title: "OptiDML Workflow"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{OptiDML Workflow}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, message=FALSE}
+library(OptiDML)
+```
+
+# Overview
+
+OptiDML is an integrated causal inference framework combining Mendelian randomization, double machine learning, uncertainty-aware inference, multi-omics analysis, spatial causal mapping, disease causal atlas construction, and publication automation.
+
+# Basic example
+
+```{r}
+dat <- example_harmonised_data(50)
+fit <- run_dml(dat)
+fit
+```
+
+# MR sensitivity analysis
+
+```{r}
+sens <- sensitivity_report(dat)
+sens$confidence_score
+```
+
+# Mediation example
+
+```{r}
+med <- mediation_effect(beta_xm = 0.3, beta_my = 0.5, beta_xy = 0.4)
+mediation_summary(med, mediator_name = "Example mediator")
+```
+
+# Disease atlas demo
+
+```{r}
+atlas <- demo_disease_atlas()
+names(atlas)
+```

@@ -12,7 +12,7 @@ generate_paper(obj, file = "OptiDML_Report.html")
 \item{file}{Output HTML file.}
 }
 \value{
-Invisible list.
+Invisible list with file path and estimate.
 }
 \description{
 Create a manuscript-style HTML report from
