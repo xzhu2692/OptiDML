@@ -1,12 +1,11 @@
-cff-version: 1.2.0
-title: "OptiDML: An optimized double machine learning framework for Mendelian randomization"
-message: "If you use OptiDML, please cite this software."
-type: software
-authors:
-  - family-names: Zhu
-    given-names: Xiao
-version: 1.0.0
-date-released: 2026-06-23
-license: MIT
-repository-code: "https://github.com/xzhu2692/OptiDML"
-url: "https://xzhu2692.github.io/OptiDML/"
+bibentry(
+  bibtype = "Manual",
+  title = "OptiDML: An optimized double machine learning framework for Mendelian randomization",
+  author = person(
+    given = "Xiao",
+    family = "Zhu"
+  ),
+  year = "2026",
+  note = "R package version 1.0.0",
+  url = "https://github.com/xzhu2692/OptiDML"
+)
